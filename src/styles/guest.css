@@ -1,0 +1,168 @@
+/* A viewport-sized guest canvas, independent of the private view's own grid. */
+html:has(.receiver-shell), body:has(.receiver-shell) {
+  width: 100%; height: 100%; min-height: 0; overflow: hidden; overscroll-behavior: none;
+}
+body:has(.receiver-shell) { position: fixed; inset: 0; }
+body:has(.receiver-shell) #root { width: 100%; height: 100%; }
+.receiver-shell {
+  position: relative; width: 100%; height: 100dvh; min-height: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: clip;
+}
+.invitation-stage {
+  position: relative; width: min(100%, 440px); height: min(100%, 820px); min-height: 0; min-width: 0;
+  display: grid; grid-template-rows: minmax(0, 1fr) minmax(260px, 1.15fr);
+  gap: clamp(6px, 1.4dvh, 14px); transition: opacity .25s;
+}
+.portrait-stage { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: var(--color-paper); container-type: size; }
+.portrait-art { position: relative; width: min(82cqw, calc((100cqh - 28px) * 1025 / 960)); aspect-ratio: 1025 / 960; min-width: 0; min-height: 0; }
+.childhood-portrait { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.portrait-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.outline-color { flood-color: var(--color-outline); }
+.portrait-hearts { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.portrait-heart { position: absolute; display: block; pointer-events: none; opacity: 1; }
+.portrait-heart img { display: block; width: 100%; height: auto; }
+.heartbeat-still.is-hidden { visibility: hidden; }
+.heartbeat-animated { position: absolute; inset: 0; }
+.heart-0 { width: clamp(25px, 9cqw, 44px); left: -6%; top: 50%; rotate: -16deg; }
+.heart-1 { width: clamp(34px, 12cqw, 58px); right: -6%; top: 50%; rotate: 14deg; }
+.heart-2 { width: clamp(22px, 7cqw, 35px); left: 2%; bottom: -5%; rotate: -10deg; }
+.heart-3 { width: clamp(29px, 10cqw, 48px); right: 2%; bottom: -5%; rotate: 12deg; }
+.portrait-stage.is-holding .portrait-heart { animation: holding-heart-float 1.3s ease-in-out infinite; }
+.portrait-stage.is-holding .heart-1 { animation-delay: -.15s; }
+.portrait-stage.is-holding .heart-2 { animation-delay: -.3s; }
+.portrait-stage.is-holding .heart-3 { animation-delay: -.45s; }
+@keyframes holding-heart-float { 50% { translate: 0 -4px; } }
+.portrait-fallback { font-family: var(--font-display); font-size: 2.5rem; text-align: center; }
+.lower-stage { position: relative; width: 100%; height: 100%; min-height: 0; container-type: size; background: var(--color-paper); }
+.morph-surface, .morph-inner {
+  position: absolute; pointer-events: none; border-radius: 50%;
+  transition: top var(--motion-morph-ms) var(--ease-morph), left var(--motion-morph-ms) var(--ease-morph), width var(--motion-morph-ms) var(--ease-morph), height var(--motion-morph-ms) var(--ease-morph), border-radius var(--motion-morph-ms) var(--ease-morph), background var(--motion-morph-ms) ease, opacity var(--motion-morph-ms) ease;
+}
+.morph-surface { border: 1px solid var(--color-outline); background: var(--color-panel); background: color-mix(in srgb, var(--color-panel) 45%, transparent); }
+.morph-inner { background: var(--color-disc); }
+.phase-intro .morph-surface, .phase-intro .morph-inner,
+.phase-revealed .morph-surface, .phase-revealed .morph-inner { transition: none; }
+.phase-revealing .morph-surface, .phase-revealed .morph-surface,
+.phase-revealing .morph-inner, .phase-revealed .morph-inner { border-radius: var(--radius-card); }
+.phase-revealing .morph-inner, .phase-revealed .morph-inner { background: var(--color-panel); opacity: var(--color-panel-alpha); }
+.intro-content {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; opacity: 1; transition: opacity 150ms ease; z-index: 1; mix-blend-mode: multiply;
+}
+.invitation-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, min(15cqw, 18cqh), 4rem); line-height: 1.2; }
+.invitation-subtitle { font-size: clamp(.875rem, 4.2cqw, 1rem); line-height: 1.5; margin-top: 3px; }
+.hold-anchor {
+  position: relative; flex: none; width: clamp(112px, min(54cqw, 51cqh), 210px); aspect-ratio: 1;
+  margin-top: clamp(12px, 4cqh, 24px); margin-bottom: 36px;
+}
+.hold-curve { position: absolute; width: calc(100% + 72px); height: calc(100% + 72px); left: -36px; top: -36px; overflow: visible; pointer-events: none; }
+.hold-curve text { font-family: var(--font-body); fill: var(--color-ink); letter-spacing: 1.3px; }
+.hold-button {
+  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: transparent;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; padding: 9%; opacity: 1 !important;
+}
+.hold-disc { height: 100%; width: 100%; display: grid; place-items: center; border-radius: 50%; }
+.hold-disc img { width: 72%; height: auto; mix-blend-mode: multiply; pointer-events: none; }
+/* r=91, stroke=18 => exact annulus from radius 82 (inner disc) to 100 (outer circle). */
+.hold-progress { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.hold-progress circle { fill: none; stroke: var(--color-accent); stroke-width: 18; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--hold-progress)); opacity: 0; transition: opacity .1s; }
+.is-holding .hold-progress circle { opacity: 1; }
+.phase-revealing .intro-content, .phase-revealed .intro-content { opacity: 0; pointer-events: none; }
+.announcement-target {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 100%; height: auto; max-height: 100%;
+  visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 180ms ease;
+}
+.announcement-content {
+  position: relative; height: auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+  gap: clamp(4px, 2cqh, 12px); text-align: center; padding: clamp(16px, 4cqh, 24px) clamp(10px, 4cqw, 22px);
+}
+.phase-revealing .announcement-target { visibility: visible; opacity: 1; transition-delay: 350ms; }
+.phase-revealed .announcement-target { visibility: visible; opacity: 1; pointer-events: auto; }
+.beginning-copy { font-size: clamp(.875rem, 4cqw, 1rem); line-height: 1.3; letter-spacing: .02em; }
+.couple-names { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, min(12cqw, 15cqh), 3.35rem); line-height: 1.2; white-space: nowrap; }
+.from-copy { font-size: .875rem; line-height: 1.3; }
+.wedding-date { font-family: var(--font-date); font-weight: 500; font-size: clamp(2.3rem, min(13.5cqw, 17cqh), 4rem); letter-spacing: -.035em; line-height: 1.15; white-space: nowrap; outline: none; }
+.celebrate-label { font-size: .875rem; letter-spacing: .07em; line-height: 1.4; margin-top: clamp(4px, 2cqh, 12px); }
+.reaction-tray { background: var(--color-tray); display: flex; align-items: center; justify-content: space-around; border-radius: var(--radius-pill); width: 100%; max-width: 330px; padding: 4px 3px; flex: none; }
+.reaction-button { background: transparent; font-size: 1.6rem; height: 44px; width: 20%; min-width: 44px; padding: 0; display: grid; place-items: center; line-height: 1; border-radius: 50%; }
+.note-button { font-size: 1.5rem; }
+.reaction-overlay { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.reaction-sprite { position: absolute; display: block; opacity: 0; transition: opacity .6s ease, scale .25s ease; scale: .7; }
+.sprite-0 { left: 7%; top: 8%; font-size: 2.8rem; rotate: -13deg; animation: float-first 1.1s ease-in-out infinite; }
+.sprite-1 { right: 6%; top: 18%; font-size: 2.1rem; rotate: 16deg; animation: float-second 1.2s ease-in-out infinite; }
+.reaction-overlay.is-active .reaction-sprite.occupied { opacity: 1; scale: 1; }
+@keyframes float-first { 50% { transform: translateY(-7px) scale(1.08); } }
+@keyframes float-second { 50% { transform: translateY(-5px) scale(.92); } }
+/* The native dialog tracks VisualViewport; the keyboard never pushes its controls out. */
+.wish-dialog {
+  position: fixed; top: calc(var(--visual-top, 0px) + var(--visual-height, 100dvh) / 2); left: 50%; transform: translate(-50%, -50%);
+  margin: 0; width: min(calc(100% - 28px), 380px); height: min(380px, calc(var(--visual-height, 100dvh) - 24px - env(safe-area-inset-bottom)));
+  max-width: none; max-height: none; overflow: hidden; overscroll-behavior: none;
+  border: 1px solid var(--color-outline); border-radius: 24px; padding: 22px 20px 16px;
+  color: var(--color-ink); background: var(--color-panel); box-shadow: 0 12px 70px color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+.wish-dialog[open] { animation: dialog-enter .25s ease-out; }
+.wish-dialog::backdrop { background: color-mix(in srgb, var(--color-paper) 52%, transparent); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+@keyframes dialog-enter { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.wish-dialog form { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.close-button { position: absolute; right: 2px; top: 0; width: 44px; height: 44px; background: none; font-size: 1.5rem; color: var(--color-muted); border-radius: 50%; }
+.wish-dialog h2 { flex: none; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 7vw, 1.9rem); text-align: center; line-height: 1.15; padding: 12px 12px 3px; }
+.wish-field { position: relative; flex: 1; min-height: 44px; }
+.wish-dialog textarea { display: block; width: 100%; height: 100%; min-height: 0; padding: 12px 12px 27px; border: 1px solid var(--color-outline); border-radius: 14px; resize: none; background: color-mix(in srgb, var(--color-paper) 25%, transparent); font-family: var(--font-date); font-size: 1.25rem; line-height: 1.4; color: var(--color-input); scroll-padding: 12px; }
+.wish-dialog textarea::placeholder { color: var(--color-muted); opacity: .9; }
+.character-counter { position: absolute; bottom: 5px; right: 10px; font-size: .6875rem; color: var(--color-muted); pointer-events: none; }
+.is-error { color: var(--color-error); }
+.wish-signoff { display: flex; gap: 10px; align-items: center; flex: none; min-height: 44px; }
+.wish-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
+.wish-name label { font-family: var(--font-display); font-size: 1.25rem; line-height: 1; white-space: nowrap; }
+.wish-name input { display: block; width: 100%; min-width: 0; height: 44px; background: transparent; border: 0; border-bottom: 1px solid var(--color-outline); border-radius: 0; padding: 7px 0; font-size: 1rem; color: var(--color-input); }
+.wish-name input::placeholder { color: var(--color-muted); }
+.submit-wish { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--color-submit); color: var(--color-on-submit); display: grid; place-items: center; }
+.submit-wish svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.submitting-dot { font-size: 2rem; line-height: 1; }
+.wish-dialog .form-error { flex: none; font-size: .8125rem; line-height: 1.3; }
+.wish-dialog .form-error:empty { display: none; }
+.privacy-note { flex: none; font-size: .625rem; line-height: 1.3; text-align: center; color: var(--color-muted); }
+:root[data-compact-viewport=true] .wish-dialog { height: calc(var(--visual-height) - 20px); max-height: 320px; padding: 12px 16px 10px; border-radius: 18px; }
+:root[data-compact-viewport=true] .wish-dialog form { gap: 7px; }
+:root[data-compact-viewport=true] .wish-dialog h2 { font-size: 1.5rem; line-height: 1.1; padding: 8px 20px 0; }
+:root[data-compact-viewport=true] .wish-dialog textarea { font-size: 1.125rem; padding-top: 7px; }
+:root[data-tiny-viewport=true] .wish-dialog { height: calc(var(--visual-height) - 12px); padding: 8px 14px; }
+:root[data-tiny-viewport=true] .wish-dialog form { gap: 5px; }
+:root[data-tiny-viewport=true] .wish-dialog h2 { font-size: 1.25rem; padding: 5px 20px 0; }
+:root[data-tiny-viewport=true] .privacy-note { display: none; }
+/* Initial loading and successful delivery reuse the supplied SVG, with distinct copy. */
+.is-loading .invitation-stage { visibility: hidden; opacity: 0; }
+.parrot-loader { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
+.parrot-loader img { width: min(48vw, 210px); height: min(43dvh, 260px); object-fit: contain; }
+.parrot-loader p { font-size: .875rem; line-height: 1.5; padding: 0 20px; }
+.has-thanked .invitation-stage { position: absolute; inset: 0; visibility: hidden; opacity: 0; pointer-events: none; }
+.thank-you-stage { position: absolute; inset: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: success-enter .4s ease-out; }
+@keyframes success-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.thank-you-art { position: relative; width: min(100%, 360px, calc((var(--visual-height, 100dvh) - 115px) * .857)); aspect-ratio: 360 / 420; flex: none; }
+.thank-you-lettering { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.thank-you-lettering text { font-family: var(--font-body); font-size: 12px; letter-spacing: 2.3px; fill: var(--color-ink); }
+.thank-you-art img { position: absolute; left: 27%; top: 19%; width: 49%; height: 57%; object-fit: contain; }
+.parrot-fallback { position: absolute; inset: 30% 0; font-family: var(--font-display); font-size: 2rem; }
+.success-note { font-size: .75rem; line-height: 1.5; color: var(--color-muted); }
+.back-to-date { margin-top: 6px; }
+.storage-status { position: absolute; bottom: max(4px, env(safe-area-inset-bottom)); left: 12px; right: 12px; text-align: center; font-size: .75rem; color: var(--color-error); line-height: 1.3; }
+.storage-status .text-button { min-height: 32px; padding: 4px 8px; }
+@media (min-width: 760px) and (min-aspect-ratio: 1/1), (min-width: 560px) and (min-aspect-ratio: 4/3) {
+  .receiver-shell { padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+  .invitation-stage { width: min(100%, 1100px); height: min(100%, 680px); grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 5vw, 80px); align-items: center; }
+  .portrait-art { width: min(94cqw, calc((94cqh - 28px) * 1025 / 960)); }
+  .lower-stage { max-width: 480px; }
+}
+@media (max-height: 440px) and (max-aspect-ratio: 1/1) {
+  .invitation-stage { grid-template-rows: minmax(0, 1fr) minmax(235px, 1.6fr); gap: 4px; }
+  .hold-anchor { width: min(44cqh, 46cqw); margin-top: 10px; }
+  .invitation-title { font-size: 2rem; }
+}
+
+/* The artwork stays anchored to the portrait throughout the reveal. */
+.portrait-companion { position: absolute; height: auto; pointer-events: none; z-index: 2; }
+.portrait-bear { width: 25%; left: -9%; top: 48%; }
+.portrait-flower { width: 19%; right: -7%; top: 16%; }
+.heart-0 img, .heart-2 img { scale: -1 1; }
