@@ -173,7 +173,7 @@ export default {
     catch (error) {
         if (error instanceof InputError || error instanceof SyntaxError)
             return json({ error: 'Invalid request.' }, 400);
-        console.error('Request failed', error instanceof Error ? error.name : 'Unknown');
+        console.error('Request failed', { path: new URL(request.url).pathname, message: error instanceof Error ? error.message : 'Unknown error' });
         return json({ error: 'Unable to complete this request. Please try again.' }, 500);
     } },
     async scheduled(_event: unknown, env: Env) { await env.DB.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()).run(); await env.DB.prepare('DELETE FROM rate_limits WHERE expires<?').bind(Date.now()).run(); }

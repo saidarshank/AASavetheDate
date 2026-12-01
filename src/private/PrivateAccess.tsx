@@ -31,7 +31,7 @@ export function PrivateAccess({ children }: { children: ReactNode }) {
   if (loading || checking) return <main className="receiver-shell"><ParrotLoader onReady={ready} /></main>;
   if (authenticated) return children;
   return <main className="private-login"><form onSubmit={(event) => void login(event)}>
-    <img src={eventConfig.monogram} alt="AA" />
+    <div className="login-monogram-ring"><span><img src={eventConfig.monogram} alt="AA" width="368" height="338" /></span></div>
     <h1>All the love</h1><p>Just for Anjana &amp; Aravindh</p>
     <label htmlFor="userId">User ID</label><input id="userId" name="userId" autoComplete="username" required maxLength={100} autoCapitalize="none" spellCheck={false} />
     <label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} />

@@ -15,7 +15,7 @@ Use **Workers & Pages → Create application → GitHub**, select `saidarshank/A
 | Build command | `pnpm build` |
 | Deploy command | `pnpm cf:deploy` |
 | Production branch | `main` |
-| Worker name | `aa-save-the-date` (or set `CF_WORKER_NAME` below to match yours) |
+| Worker name | `aasavethedate` (or set `CF_WORKER_NAME` below to match yours) |
 
 3. Your database `aa-save-the-date` (ID `0fdd4ed8-b39e-4c44-b643-2064744ec7cf`) is already configured in the repository. To use another database, set `CF_D1_DATABASE_ID` under **Settings → Build → Build variables and secrets**. Set `CF_D1_DATABASE_NAME` if its name differs from `aa-save-the-date`, and `CF_WORKER_NAME` if the Worker has a different name. These are non-secret resource identifiers. The configuration script inserts them into the deployment configuration; they are never bundled into client JavaScript.
 4. Deploy. `pnpm cf:deploy` configures the binding, applies non-destructive D1 migrations remotely, then deploys the Worker and `dist` assets. The build's Cloudflare token needs permission to deploy this Worker and edit this D1 database. Do not place that token in this repository.
