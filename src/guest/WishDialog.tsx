@@ -59,7 +59,7 @@ export const WishDialog = forwardRef<WishDialogHandle, { onSuccess: () => void }
         </button>
       </div>
       <p id="wish-error" className="form-error" role="status">{error}</p>
-      <p id="wish-privacy" className="privacy-note">{import.meta.env.DEV ? 'Local preview · your wish is saved only in this browser.' : 'Visual preview · shared delivery is not connected yet.'}</p>
+      <p id="wish-privacy" className="privacy-note">{import.meta.env.DEV ? 'Local preview · your wish is saved only in this browser.' : 'Your wish is shared privately with Anjana & Aravindh.'}</p>
     </form>
   </dialog>;
 });

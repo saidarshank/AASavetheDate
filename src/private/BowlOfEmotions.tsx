@@ -1,15 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { reactions } from '../reactions/types';
 import type { Snapshot } from '../data/contracts';
-import { eventConfig } from '../shared/eventConfig';
+import { layoutBowl } from './bowlLayout';
 import { EmotionCollection } from './EmotionCollection';
 import { buildBowlSample } from './bowlSample';
 
-function random(seed: string) {
-  let state = 2166136261;
-  for (const char of seed) state = Math.imul(state ^ char.charCodeAt(0), 16777619);
-  return () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
-}
 function bowlPath() {
   const path = new Path2D();
   path.moveTo(22, 55); path.bezierCurveTo(27, 187, 83, 244, 200, 244);
@@ -29,19 +24,16 @@ export function BowlOfEmotions({ snapshot }: { snapshot: Snapshot }) {
     element.width = 400 * ratio; element.height = 270 * ratio;
     ctx.scale(ratio, ratio); ctx.clearRect(0, 0, 400, 270);
     ctx.save(); ctx.clip(bowlPath());
-    ctx.font = '26px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const reaction of reactions) for (let ordinal = 0; ordinal < sample.counts[reaction.id]; ordinal++) {
-      const logicalOrdinal = sample.sampled ? Math.floor((ordinal + .5) * snapshot.counts[reaction.id] / sample.counts[reaction.id]) + 1 : ordinal + 1;
-      const seeded = random(`${eventConfig.id}:${reaction.id}:${logicalOrdinal}`);
-      let x = 0, y = 0;
-      for (let attempt = 0; attempt < 100; attempt++) {
-        x = 39 + seeded() * 322;
-        y = Math.max(68, 218 - Math.min(155, visibleCount * 2.1)) + seeded() * Math.min(155, visibleCount * 2.1);
-        if (ctx.isPointInPath(bowlPath(), x, y) && ctx.isPointInPath(bowlPath(), x, y + 16)) break;
-      }
-      ctx.save(); ctx.translate(x, y); ctx.rotate((seeded() - .5) * .5); ctx.fillText(reaction.emoji, 0, 0); ctx.restore();
-    }
+    const slots = layoutBowl(visibleCount);
+    // Every sampled emoji gets its own bounded, non-overlapping slot.
+    const emojis = reactions.flatMap(r => Array.from({length: sample.counts[r.id]}, () => r.emoji));
+    emojis.forEach((emoji, index) => {
+      const {x,y,size} = slots[index];
+      ctx.save(); ctx.beginPath(); ctx.rect(x-size/2,y-size/2,size,size); ctx.clip();
+      ctx.font = `${size * .85}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+      ctx.fillText(emoji,x,y); ctx.restore();
+    });
     ctx.restore();
   }, [snapshot, visibleCount]);
   const time = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).format(snapshot.asOf);
@@ -66,7 +58,7 @@ export function BowlOfEmotions({ snapshot }: { snapshot: Snapshot }) {
       <p className="collection-summary">{snapshot.total.toLocaleString('en-IN')} in all{sample.sampled ? ` · proportional sample of ${visibleCount} in the bowl` : ''}</p>
       <EmotionCollection snapshot={snapshot} />
       <p className="snapshot-note">Last gathered at {time} IST · every 5 minutes</p>
-      <p className="local-detail-note">Local preview · data stays in this browser.</p>
+
       </div>
     </dialog>
   </section>;

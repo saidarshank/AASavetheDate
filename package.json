@@ -15,8 +15,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "start": "node server/start.mjs"
+    "preview": "wrangler dev --port 4173",
+    "start": "wrangler dev --port 4173",
+    "cf:configure": "node scripts/configure-cloudflare.mjs",
+    "cf:dev": "pnpm build && wrangler dev",
+    "cf:migrate:local": "wrangler d1 migrations apply DB --local",
+    "cf:deploy": "pnpm cf:configure && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "cf:check": "wrangler deploy --dry-run --outdir /tmp/aa-worker-dry-run"
   },
   "dependencies": {
     "grapheme-splitter": "^1.0.4",
@@ -31,6 +36,7 @@
     "fake-indexeddb": "^6.2.0",
     "typescript": "^5.9.0",
     "vite": "^7.2.0",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "wrangler": "^4.169.1"
   }
 }

@@ -42,7 +42,7 @@ export function ReceiverShell() {
       pending.current.delete(batch.batchId);
       if (!pending.current.size) setStorageError('');
     } catch {
-      setStorageError('Some reactions haven’t saved in this browser. Keep this tab open and retry.');
+      setStorageError('Some reactions haven’t saved yet. Keep this tab open and retry.');
     }
   }, []);
   const retry = useCallback(() => { for (const batch of pending.current.values()) void deliver(batch); }, [deliver]);

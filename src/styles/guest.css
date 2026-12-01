@@ -162,7 +162,4 @@ body:has(.receiver-shell) #root { width: 100%; height: 100%; }
 }
 
 /* The artwork stays anchored to the portrait throughout the reveal. */
-.portrait-companion { position: absolute; height: auto; pointer-events: none; z-index: 2; }
-.portrait-bear { width: 25%; left: -9%; top: 48%; }
-.portrait-flower { width: 19%; right: -7%; top: 16%; }
 .heart-0 img, .heart-2 img { scale: -1 1; }

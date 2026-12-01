@@ -1,77 +1,60 @@
 # Anjana & Aravindh — Save the Date
 
-Phase 1: a locally testable React + TypeScript invitation. No deployment has been performed.
+React + Vite invitation with a Cloudflare Worker API and D1 storage. Public guests can reveal the date, celebrate, and send wishes; `/private` requires the couple's server-verified login. The parrot loader plays on each visit. The bowl displays at most 120 proportional emojis, with disjoint bounded glyph areas at every viewport size.
 
-## Run locally
+## Cloudflare deployment
 
-Dependencies are already installed in this workspace. On this Mac, double-click **`start-local.command`** in Finder, or run `./start-local.command` from the project folder. It uses an installed Node runtime or the Codex app's bundled runtime and leaves the server running until Ctrl+C. Open the printed invitation URL in your browser.
+Use **Workers & Pages → Create application → GitHub**, select `saidarshank/AASavetheDate` and branch `main`. This project targets **Workers**, not a static-only Pages deployment.
 
-For a fresh checkout:
+1. Create a D1 database (suggested name `aa-save-the-date`). Copy its Database ID.
+2. In the Git build configuration set:
 
-Use Node.js 22.12+ and pnpm 11.25+ (or enable pnpm through Corepack).
+| Setting | Value |
+| --- | --- |
+| Root directory | Repository root |
+| Build command | `pnpm build` |
+| Deploy command | `pnpm cf:deploy` |
+| Production branch | `main` |
+| Worker name | `aa-save-the-date` (or set `CF_WORKER_NAME` below to match yours) |
+
+3. Your database `aa-save-the-date` (ID `0fdd4ed8-b39e-4c44-b643-2064744ec7cf`) is already configured in the repository. To use another database, set `CF_D1_DATABASE_ID` under **Settings → Build → Build variables and secrets**. Set `CF_D1_DATABASE_NAME` if its name differs from `aa-save-the-date`, and `CF_WORKER_NAME` if the Worker has a different name. These are non-secret resource identifiers. The configuration script inserts them into the deployment configuration; they are never bundled into client JavaScript.
+4. Deploy. `pnpm cf:deploy` configures the binding, applies non-destructive D1 migrations remotely, then deploys the Worker and `dist` assets. The build's Cloudflare token needs permission to deploy this Worker and edit this D1 database. Do not place that token in this repository.
+5. In the **Worker runtime Settings → Variables and Secrets**, add `PRIVATE_USER_ID` and `PRIVATE_PASSWORD` as **Secret** values using the couple's chosen credentials. These are runtime secrets, not `VITE_*` or build variables. Deploy/save the runtime changes. Before these secrets exist, private login returns a configuration message; public submissions can still work.
+6. Visit the `workers.dev` URL. Send a wish from one browser, then sign in at `/private` in another browser. Confirm both the wish and the reactions appear. The bowl refreshes every five minutes, so reload the private page for an immediate new snapshot.
+
+The committed Wrangler configuration binds `DB` to D1 and routes `/api/*` to the Worker before SPA asset fallback. **Do not use `pnpm start` or the previous Node server as the Cloudflare deploy command.** A custom domain is optional and can be added after the `workers.dev` flow works.
+
+If neither a committed Database ID nor `CF_D1_DATABASE_ID` is present, deployment stops with an actionable error rather than provisioning another database. Repeated deploys preserve wishes and reactions. No sample wishes are seeded into production. Old IndexedDB preview data is intentionally not migrated to D1.
+
+## Local use
+
+Use Node 24 LTS and the package-manager version in `package.json`.
 
 ```sh
-cd "/Users/darshan/Documents/AA SavetheDate"
 pnpm install
-pnpm dev
-```
-
-Open **http://127.0.0.1:5173/** for the invitation. Open **http://127.0.0.1:5173/private** in the **same browser and origin** for the local couple preview. `localhost` and `127.0.0.1` have separate browser storage. Stop the server with Ctrl+C.
-
-The local adapter is explicitly development-only. Wishes and reactions are acknowledged after an IndexedDB transaction commits, and remain in this browser across reloads. They are **not sent to the couple**, shared across devices, or backed by shared production storage. The private route is not linked from the invitation and now requires server-verified sign-in. Use made-up names/messages for testing.
-
-## What to try
-
-1. The supplied parrot loader plays on every entry for one 3-second authored cycle while artwork/fonts prepare. Hold the AA circle for **3 seconds**; its rounded progress fills the entire gap between the circles. Releasing early resets progress. Enter/Space still provides the accessible reveal alternative.
-2. The circle expands into the date card in 600ms; the portrait stays in place. Every new visit, reload and return to the invitation starts at hold-to-reveal again after the parrot loader. Reveal state is never restored from browser storage; saved wishes and reactions remain intact.
-3. **TAP AND HOLD TO REVEAL** follows a curved path below the AA circle. Four supplied hearts stay beside the portrait in both invitation states: static on entry, animated only while holding, and static after reveal. There are no heart accents elsewhere. The retained hearts occupy separate positions from the two celebration sprites. On the date card, **Tap to Celebrate** becomes **Keep Tapping** after the first reaction and stays that way for the visit. Every activation is recorded independently; the note button does not count as a reaction.
-4. Enter a wish (up to 150 user-perceived characters, including emoji) and a name (up to 60). Close and reopen to check that the draft remains. Use the paper-plane send button to save it and see the supplied animated parrot thank-you state.
-5. Visit `/private`. The default bowl view follows the supplied screenshot: monogram, heading, names, tabs, bowl and a clickable total with an arrow. The bowl has a device-independent cap of **120 emojis** (`src/private/bowlSample.ts`). At or below 120, it draws the actual counts. Above 120, it uses proportional integer quotas with largest-remainder rounding, while the total and full scrollable collection remain exact. Click the total for statistics and the full native vertical collection, without pagination buttons. The bowl refresh interval remains five minutes after a successful read. Wish cards are equal-sized regardless of message length; desktop uses exactly three columns × two rows (six cards when enough data exists), with horizontal scrolling to the rest. Mobile retains swipe/controls. No wish dates are displayed.
-
-To test the intro again, simply reload the invitation. To clear **only this project's local preview data**, delete the IndexedDB database named `aa-save-the-date-local-preview-v1` in DevTools → Application/Storage. This clears local test reactions and wishes.
-
-Both experiences use one fixed viewport with no page scrolling. The desktop private view has equal left/right halves: the left contains only the enlarged AA monogram, “All the love” and the couple names; tabs and all remaining content are on the right. Its monogram matches the guest pre-reveal monogram's displayed size on web. On phones, the private layout remains vertical with fixed tab geometry. The native wish dialog follows `VisualViewport.height` and `offsetTop`. Long unusual text can scroll inside its fixed card instead of changing the card size. The date announcement surface is separate: it wraps its contents with padding, without the previous excess top/bottom space.
-
-## Validation
-
-```sh
-pnpm typecheck
 pnpm test
 pnpm build
-pnpm preview
 ```
 
-`pnpm preview` serves a production **visual** build at http://127.0.0.1:4173. It disables the local data adapter; private sign-in is available when server credentials are configured. Use `pnpm dev` to test saving wishes and reactions. No production/mock delivery is silently enabled.
+For the production runtime with an isolated local D1 database:
 
-Tests cover exact concurrent local counts, identical retry deduplication, payload conflicts, wish pagination, offline wish rejection, Unicode limits, two-slot reaction scheduling, snapshot timing, and theme validation/contrast. Desktop browser QA does not replace testing the native keyboard and hold gesture on real iOS/Android devices.
+1. Copy `.dev.vars.example` to `.dev.vars` and fill in the credentials. This machine already has them configured. Never commit this file.
+2. Run `pnpm cf:migrate:local`.
+3. Run `pnpm cf:dev` and open the printed address. `pnpm preview` serves the existing build through the same Worker on port 4173.
 
-`pnpm dev:qa` starts an isolated browser-testing preview on port 5174 with a separate `-qa` IndexedDB database. Automated/browser verification data does not populate the normal preview on port 5173.
+`pnpm dev` retains the browser-local Vite/IndexedDB preview for design work; credentials for that mode come from ignored `.env`. It does not use or modify production D1. `pnpm dev:qa` uses a separate IndexedDB namespace. Browser storage in these modes is specific to browser and origin.
 
-## Configuration and assets
+## Data and access
 
-- `src/shared/eventConfig.ts`: names, date, copy, asset paths, hold/morph/loading timing and bowl interval.
-- `src/theme/defaultTheme.ts`: semantic palette and font IDs. `roseTheme` demonstrates an alternate palette. Pass it to `applyTheme` in `src/main.tsx` to try it; no component changes or editor UI are needed.
-- `src/theme/fontCatalog.ts`: allowlisted, locally hosted font families.
-- `src/data/contracts.ts`: repository boundary for phase 2's API adapter.
-- `public/assets/`: all supplied images/SVGs, plus self-hosted fonts and their OFL licenses.
-- `references/save-the-date-codex-spec-v1.1.md`: unchanged supplied implementation brief; see `docs/IMPLEMENTATION_PLAN.md` for this pass's scope.
+- The public API accepts only validated wishes (150 grapheme characters, name up to 60) and reaction batches with bounded integer counts.
+- Writes require same-origin JSON requests, have bounded request bodies, and use persistent per-address rate limits. Addresses are hashed before storage. HTML in wishes is rendered as text by React.
+- Wish and batch UUIDs make retries idempotent; conflicting reuse is rejected. A SQL trigger updates totals exactly once in the same insert transaction.
+- Both private read endpoints require an unexpired eight-hour session. Session tokens are random, stored hashed in D1, and sent only in an HttpOnly, SameSite cookie (Secure on HTTPS). Changing credentials invalidates previous sessions. No credentials are included in client assets.
+- Wishes use stable cursor pagination. Reactions and wishes are shared across devices. A daily scheduled job removes expired sessions and rate-limit records; it does not delete wishes or celebrations.
+- No third-party analytics or external image/font requests are required. Artwork and licensed fonts are bundled.
 
-The original portrait, monogram, heartbeat and parrot files are copied **unchanged** under stable descriptive names. The two PNGs have white backgrounds; CSS multiply blends them into the paper and slightly warms their rendered colors. The portrait outline uses a separate in-memory alpha mask, with a 6px gap and 1.5px line. `heartbeat-static.svg` is a derived copy of the supplied heartbeat SVG with its animation disabled; the original is mounted only during holding. The portrait and original supplied files are not redrawn or rewritten.
+## Verification
 
-Five screen mockups, a paper texture and approved font files were not supplied. This build uses the brief's written composition, a lightweight procedural SVG grain, and **Great Vibes / Cormorant Garamond / Jost** as replaceable visual defaults. Font files are served locally with no external requests at runtime. Final visual matching remains pending the mockups and approved typography/texture.
+`pnpm test` covers validation, idempotence, persistence, SQL/API authorization, cursor pagination, proportional samples, and every non-overlap layout from 0–120 emojis. `pnpm cf:check` packages the production Worker without publishing. Live Cloudflare account permissions, secrets, and database selection still need verification in the target account.
 
-## Phase 1 boundaries
-
-The local adapter commits each tap independently using IndexedDB transactions. Failed local writes are retained in memory and can be retried while the page remains open; failed writes are **not guaranteed to survive closing the page**. This is not phase 2's durable, sealed-batch outbox, network backoff or server persistence. Browsers can clear local data and cannot guarantee survival of an immediately killed process.
-
-No Cloudflare resources, D1 migrations, Access configuration, production backend, cross-device data, deployment, theme editor, RSVP, countdown or guest accounts are included in this phase. A production build refuses to save through the development adapter. The private build is not ready to collect real guest data.
-
-Rollup uses its official WebAssembly distribution through the pnpm workspace override. This avoids native-addon signing problems with the Codex desktop app's bundled Node runtime. `pnpm-workspace.yaml` permits only the required esbuild install script.
-
-For mobile testing on the same Wi-Fi, `pnpm dev:lan` exposes Vite on your LAN; open the printed Network URL on your phone. UUIDs use a cryptographic `getRandomValues` fallback when `randomUUID` is unavailable over local HTTP. Data on the phone remains separate from data in your desktop browser. Do not expose this unauthenticated local preview to the internet.
-
-### Private access
-
-`/private` now plays the mandatory parrot loader on every visit, then asks for a user ID and password. A successful server-verified login lasts eight hours in an HttpOnly, same-site cookie. Credentials live in ignored `.env` values `PRIVATE_USER_ID` and `PRIVATE_PASSWORD`; copy `.env.example` and fill these on a new machine. These values must never use the `VITE_` prefix. The supplied local credentials are already configured on this machine and are intentionally excluded from Git.
-
-For deployment, run `pnpm build` followed by `pnpm start` behind an HTTPS reverse proxy, with the same server environment values. Set `NODE_ENV=production` for Secure cookies and `PORT` if required. `pnpm preview` also supports the authentication endpoints. A static-only host cannot perform this server-side login. Sessions reset when the server restarts. Reactions and wishes still use the existing browser-local preview repository; this change does not introduce shared production storage.
+The workspace explicitly allows the official `workerd` and `esbuild` package installation scripts. This fixes `ERR_PNPM_IGNORED_BUILDS` during Cloudflare installation.

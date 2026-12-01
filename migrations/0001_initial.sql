@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS reaction_batches (id TEXT PRIMARY KEY, heart INTEGER NOT NULL, cheers INTEGER NOT NULL, heart_eyes INTEGER NOT NULL, party INTEGER NOT NULL, received_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS totals (id INTEGER PRIMARY KEY CHECK(id=1), heart INTEGER NOT NULL DEFAULT 0, cheers INTEGER NOT NULL DEFAULT 0, heart_eyes INTEGER NOT NULL DEFAULT 0, party INTEGER NOT NULL DEFAULT 0);
+INSERT OR IGNORE INTO totals(id) VALUES(1);
+CREATE TRIGGER IF NOT EXISTS count_reactions AFTER INSERT ON reaction_batches BEGIN
+ UPDATE totals SET heart=heart+NEW.heart, cheers=cheers+NEW.cheers, heart_eyes=heart_eyes+NEW.heart_eyes, party=party+NEW.party WHERE id=1;
+END;
+CREATE TABLE IF NOT EXISTS wishes (id TEXT PRIMARY KEY, name TEXT NOT NULL, message TEXT NOT NULL, receivedAt INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS wishes_order ON wishes(receivedAt DESC,id DESC);
+CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL, credential_version TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);

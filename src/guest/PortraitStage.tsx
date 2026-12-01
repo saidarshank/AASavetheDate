@@ -71,8 +71,6 @@ export function PortraitStage({ holding, children }: { holding: boolean; childre
         </filter></defs>
         <image href={mask} width="512" height="480" filter={`url(#${filterId})`} />
       </svg>}
-      <img className="portrait-companion portrait-bear" src="/assets/images/teddy-bear.png" alt="" aria-hidden="true" />
-      <img className="portrait-companion portrait-flower" src="/assets/images/crayon-daisy.png" alt="" aria-hidden="true" />
       <div className="portrait-hearts" aria-hidden="true">{[0, 1, 2, 3].map((index) => <span key={index} className={`portrait-heart heart-${index}`}>
       <img className={holding ? 'heartbeat-still is-hidden' : 'heartbeat-still'} src={eventConfig.heartbeatStatic} alt="" />
       {holding && <img className="heartbeat-animated" src={eventConfig.heartbeat} alt="" />}

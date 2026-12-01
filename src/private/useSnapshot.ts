@@ -19,7 +19,7 @@ export function useSnapshot(visible: boolean) {
         clock.current.success(Date.now()); setSnapshot(result); setError('');
       } catch {
         clock.current.failure(Date.now());
-        if (!disposed) setError('Could not read local preview data. We’ll try again shortly.');
+        if (!disposed) setError('Could not gather the celebrations. We’ll try again shortly.');
       }
     };
     void check();
