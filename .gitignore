@@ -12,3 +12,8 @@ playwright-report/
 .wrangler/
 .dev.vars*
 !.dev.vars.example
+
+# Local visual QA artifacts; application artwork stays in public/assets.
+docs/*.jpg
+docs/*.jpeg
+docs/*.png

@@ -39,7 +39,7 @@ export const WishDialog = forwardRef<WishDialogHandle, { onSuccess: () => void }
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not save your wish. Please retry.'); }
     finally { sending.current = false; setSubmitting(false); }
   };
-  return <dialog ref={dialog} className="wish-dialog" aria-labelledby="wish-title" aria-describedby="wish-privacy"
+  return <dialog ref={dialog} className="wish-dialog" aria-labelledby="wish-title"
     onCancel={(e) => { if (sending.current) e.preventDefault(); }}
     onClose={() => opener.current?.focus({ preventScroll: true })}
     onClick={(e) => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) close(); } }}>
@@ -59,7 +59,7 @@ export const WishDialog = forwardRef<WishDialogHandle, { onSuccess: () => void }
         </button>
       </div>
       <p id="wish-error" className="form-error" role="status">{error}</p>
-      <p id="wish-privacy" className="privacy-note">{import.meta.env.DEV ? 'Local preview · your wish is saved only in this browser.' : 'Your wish is shared privately with Anjana & Aravindh.'}</p>
+      {import.meta.env.DEV && <p className="privacy-note">Local preview · your wish is saved only in this browser.</p>}
     </form>
   </dialog>;
 });

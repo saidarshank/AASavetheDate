@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { eventConfig, displayDate, longDisplayDate } from '../shared/eventConfig';
-import { reactions, emptyCounts, type ReactionId } from '../reactions/types';
+import { emptyCounts, type ReactionId } from '../reactions/types';
 import { getRepository } from '../data/repository';
 import type { ReactionBatch } from '../data/contracts';
 import { HoldToReveal } from './HoldToReveal';
@@ -10,6 +10,8 @@ import { WishDialog, type WishDialogHandle } from './WishDialog';
 import { ThankYouStage } from './ThankYouStage';
 import { createId } from '../shared/createId';
 import { ParrotLoader } from './ParrotLoader';
+import { HoldHeartFlow } from './HoldHeartFlow';
+import { CelebrationTray } from './CelebrationTray';
 import { PortraitStage } from './PortraitStage';
 
 export function ReceiverShell() {
@@ -50,17 +52,14 @@ export function ReceiverShell() {
     window.addEventListener('online', retry);
     return () => window.removeEventListener('online', retry);
   }, [retry]);
-  const react = (id: ReactionId, element: HTMLButtonElement) => {
+  const react = (id: ReactionId) => {
     const counts = emptyCounts(); counts[id] = 1;
     const batch = { batchId: createId(), counts };
     pending.current.set(batch.batchId, batch);
     setHasCelebrated(true);
     void deliver(batch);
     reactionOverlay.current?.offer(id);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      element.getAnimations().forEach((animation) => animation.cancel());
-      element.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }, { transform: 'scale(1)' }], { duration: 180 });
-    }
+
   };
   return <main className={`receiver-shell ${thankYou ? 'has-thanked' : ''} ${loading ? 'is-loading' : ''}`}>
     {loading && <ParrotLoader onReady={ready} />}
@@ -79,12 +78,10 @@ export function ReceiverShell() {
           <p className="from-copy">{eventConfig.copy.from}</p>
           <h3 className="wedding-date" tabIndex={-1} ref={dateHeading}><time dateTime={eventConfig.date}>{displayDate(eventConfig.date)}</time></h3>
           <p className="celebrate-label">{hasCelebrated ? eventConfig.copy.celebrating : eventConfig.copy.celebrate}</p>
-          <div className="reaction-tray" role="group" aria-label="Celebrate with Anjana and Aravindh">
-            {reactions.map((reaction) => <button key={reaction.id} className="reaction-button" aria-label={reaction.label} disabled={phase !== 'revealed'} onClick={(e) => react(reaction.id, e.currentTarget)}>{reaction.emoji}</button>)}
-            <button className="reaction-button note-button" aria-label="Write a wish" disabled={phase !== 'revealed'} onClick={() => composer.current?.open()}>📝</button>
-          </div>
+          <CelebrationTray disabled={phase !== 'revealed'} onReact={react} onWish={() => composer.current?.open()} />
         </div>
       </MorphStage>
+      <HoldHeartFlow active={holding && phase === 'intro' && !loading && !thankYou} />
     </div>
     {thankYou && <ThankYouStage onBack={() => { setThankYou(false); setTimeout(() => dateHeading.current?.focus({ preventScroll: true }), 0); }} />}
     <WishDialog ref={composer} onSuccess={() => setThankYou(true)} />

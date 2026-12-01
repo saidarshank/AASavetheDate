@@ -25,10 +25,12 @@
   },
   "dependencies": {
     "grapheme-splitter": "^1.0.4",
+    "matter-js": "^0.20.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@types/matter-js": "^0.20.2",
     "@types/node": "^26.6.11",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

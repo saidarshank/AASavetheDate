@@ -22,3 +22,8 @@ button:disabled{opacity:.55}
 .loading-copy,.unavailable-page{text-align:center;padding:64px 24px;line-height:1.8}
 .unavailable-page h1{font-family:var(--font-date);font-size:2rem;font-weight:400;margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* One shared texture sits below every screen; native dialogs retain their surface. */
+#root{position:relative;isolation:isolate}
+.background-pattern{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,color-mix(in srgb,var(--color-ink) 6.5%,transparent) 1px,transparent 1px);background-size:24px 24px}
+.background-pattern.is-ready{background-image:none}
+html[data-pattern-loading=true] .background-pattern{visibility:hidden}

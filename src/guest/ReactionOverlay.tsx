@@ -13,9 +13,25 @@ export const ReactionOverlay = forwardRef<ReactionOverlayHandle>(function Reacti
     document.addEventListener('visibilitychange', visibility);
     return () => { instance.clear(); controller.current = null; document.removeEventListener('visibilitychange', visibility); };
   }, []);
+  const sprites = useRef<(HTMLSpanElement | null)[]>([]);
+  useEffect(() => {
+    if (!state.active || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const animations = state.slots.flatMap((id, index) => {
+      const sprite = sprites.current[index];
+      if (!id || !sprite) return [];
+      const tilt = (Math.random() > .5 ? 1 : -1) * (10 + Math.random() * 16);
+      sprite.style.setProperty('--sprite-tilt', `${tilt}deg`);
+      return [sprite.animate([
+        { transform: 'translateY(10px) scale(.5)' },
+        { transform: 'translateY(-10px) scale(1.4)', offset: .6 },
+        { transform: 'translateY(-4px) scale(1.15)' },
+      ], { duration: 420, easing: 'ease-out', fill: 'forwards' })];
+    });
+    return () => animations.forEach(animation => animation.cancel());
+  }, [state.active, state.slots[0], state.slots[1]]);
   useImperativeHandle(ref, () => ({ offer: (id) => controller.current?.offer(id) }), []);
   return <div className={`reaction-overlay ${state.active ? 'is-active' : ''}`} aria-hidden="true">
-    {state.slots.map((id, index) => <span key={index} className={`reaction-sprite sprite-${index} ${id ? 'occupied' : ''}`}>
+    {state.slots.map((id, index) => <span key={index} ref={element => { sprites.current[index] = element; }} className={`reaction-sprite sprite-${index} ${id ? 'occupied' : ''}`}>
       {id ? reactions.find((r) => r.id === id)?.emoji : ''}
     </span>)}
   </div>;

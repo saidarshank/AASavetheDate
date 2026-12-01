@@ -58,3 +58,15 @@ For the production runtime with an isolated local D1 database:
 `pnpm test` covers validation, idempotence, persistence, SQL/API authorization, cursor pagination, proportional samples, and every non-overlap layout from 0–120 emojis. `pnpm cf:check` packages the production Worker without publishing. Live Cloudflare account permissions, secrets, and database selection still need verification in the target account.
 
 The workspace explicitly allows the official `workerd` and `esbuild` package installation scripts. This fixes `ERR_PNPM_IGNORED_BUILDS` during Cloudflare installation.
+
+## Gravity bowl
+
+The private bowl now uses Matter.js to settle the sampled emojis against the curved base. Move a cursor through the pile or press and slide a finger inside the bowl to stir it gently. Releasing lets the pile settle. Counts and sampling remain authoritative and unaffected by interaction. Buffered sprite bounds, boundary projection, contact separation, and final frame validation retain the non-overlap rule. Reduced motion shows the settled pile without interactive animation. See `docs/QA-gravity-bowl.md` for local verification.
+
+## Background music
+
+The supplied instrumental is bundled as a streaming-optimized AAC asset at `public/assets/audio/munbe-vaa-instrumental.m4a`. Its source gain is baked in at 70% (measured decoded RMS ratio 0.699), so the requested attenuation also applies on devices that ignore an audio element's volume setting. The element itself stays at unity gain.
+
+Music attempts to start immediately on both `/` and `/private`, including their mandatory loaders. Audible autoplay remains subject to browser policy; a blocked attempt retries on the first pointer, touch, or keyboard interaction. There are no on-page playback controls. The shared player stays mounted throughout each page's reveal/login/dialog/tab flow and waits one second after the track ends before replaying. Browser or operating-system media controls and interruptions still apply.
+
+Local verification: 50 tests and the production build passed. Music tests cover autoplay recovery, the one-second repeat gap, and cleanup. Chrome confirmed playback on the public page after an initial gesture and during the private loader, with controls absent. Visual QA screenshots are kept locally and excluded from Git; application images and audio remain bundled under `public/assets`.

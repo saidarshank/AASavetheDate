@@ -14,9 +14,9 @@ body:has(.receiver-shell) #root { width: 100%; height: 100%; }
   display: grid; grid-template-rows: minmax(0, 1fr) minmax(260px, 1.15fr);
   gap: clamp(6px, 1.4dvh, 14px); transition: opacity .25s;
 }
-.portrait-stage { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: var(--color-paper); container-type: size; }
+.portrait-stage { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: transparent; container-type: size; }
 .portrait-art { position: relative; width: min(82cqw, calc((100cqh - 28px) * 1025 / 960)); aspect-ratio: 1025 / 960; min-width: 0; min-height: 0; }
-.childhood-portrait { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.childhood-portrait { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: normal; }
 .portrait-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .outline-color { flood-color: var(--color-outline); }
 .portrait-hearts { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
@@ -34,21 +34,21 @@ body:has(.receiver-shell) #root { width: 100%; height: 100%; }
 .portrait-stage.is-holding .heart-3 { animation-delay: -.45s; }
 @keyframes holding-heart-float { 50% { translate: 0 -4px; } }
 .portrait-fallback { font-family: var(--font-display); font-size: 2.5rem; text-align: center; }
-.lower-stage { position: relative; width: 100%; height: 100%; min-height: 0; container-type: size; background: var(--color-paper); }
+.lower-stage { position: relative; width: 100%; height: 100%; min-height: 0; container-type: size; background: transparent; }
 .morph-surface, .morph-inner {
   position: absolute; pointer-events: none; border-radius: 50%;
   transition: top var(--motion-morph-ms) var(--ease-morph), left var(--motion-morph-ms) var(--ease-morph), width var(--motion-morph-ms) var(--ease-morph), height var(--motion-morph-ms) var(--ease-morph), border-radius var(--motion-morph-ms) var(--ease-morph), background var(--motion-morph-ms) ease, opacity var(--motion-morph-ms) ease;
 }
-.morph-surface { border: 1px solid var(--color-outline); background: var(--color-panel); background: color-mix(in srgb, var(--color-panel) 45%, transparent); }
+.morph-surface { border: 1px solid var(--color-outline); background: var(--color-panel); background: color-mix(in srgb, var(--color-panel) 45%, var(--color-paper)); }
 .morph-inner { background: var(--color-disc); }
 .phase-intro .morph-surface, .phase-intro .morph-inner,
 .phase-revealed .morph-surface, .phase-revealed .morph-inner { transition: none; }
 .phase-revealing .morph-surface, .phase-revealed .morph-surface,
 .phase-revealing .morph-inner, .phase-revealed .morph-inner { border-radius: var(--radius-card); }
-.phase-revealing .morph-inner, .phase-revealed .morph-inner { background: var(--color-panel); opacity: var(--color-panel-alpha); }
+.phase-revealing .morph-inner, .phase-revealed .morph-inner { background: color-mix(in srgb, var(--color-panel) calc(45% + var(--color-panel-alpha) * 55%), var(--color-paper)); opacity: 1; }
 .intro-content {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; opacity: 1; transition: opacity 150ms ease; z-index: 1; mix-blend-mode: multiply;
+  text-align: center; opacity: 1; transition: opacity 150ms ease; z-index: 1; mix-blend-mode: normal;
 }
 .invitation-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, min(15cqw, 18cqh), 4rem); line-height: 1.2; }
 .invitation-subtitle { font-size: clamp(.875rem, 4.2cqw, 1rem); line-height: 1.5; margin-top: 3px; }
@@ -63,7 +63,7 @@ body:has(.receiver-shell) #root { width: 100%; height: 100%; }
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; padding: 9%; opacity: 1 !important;
 }
 .hold-disc { height: 100%; width: 100%; display: grid; place-items: center; border-radius: 50%; }
-.hold-disc img { width: 72%; height: auto; mix-blend-mode: multiply; pointer-events: none; }
+.hold-disc img { filter: url(#monogram-no-paper); width: 72%; height: auto; mix-blend-mode: normal; pointer-events: none; }
 /* r=91, stroke=18 => exact annulus from radius 82 (inner disc) to 100 (outer circle). */
 .hold-progress { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
 .hold-progress circle { fill: none; stroke: var(--color-accent); stroke-width: 18; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--hold-progress)); opacity: 0; transition: opacity .1s; }
@@ -117,6 +117,7 @@ body:has(.receiver-shell) #root { width: 100%; height: 100%; }
 .wish-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
 .wish-name label { font-family: var(--font-display); font-size: 1.25rem; line-height: 1; white-space: nowrap; }
 .wish-name input { display: block; width: 100%; min-width: 0; height: 44px; background: transparent; border: 0; border-bottom: 1px solid var(--color-outline); border-radius: 0; padding: 7px 0; font-size: 1rem; color: var(--color-input); }
+.wish-name input:focus { outline: none; border-bottom-color: var(--color-focus); box-shadow: 0 1px 0 var(--color-focus); }
 .wish-name input::placeholder { color: var(--color-muted); }
 .submit-wish { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--color-submit); color: var(--color-on-submit); display: grid; place-items: center; }
 .submit-wish svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -163,3 +164,60 @@ body:has(.receiver-shell) #root { width: 100%; height: 100%; }
 
 /* The artwork stays anchored to the portrait throughout the reveal. */
 .heart-0 img, .heart-2 img { scale: -1 1; }
+
+/* The travelling highlight is clipped to a thin pill border, not the buttons. */
+@property --tray-light-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.reaction-tray { position: relative; isolation: isolate; box-shadow: 0 0 8px #80002030; }
+.reaction-tray::before { content: ''; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--tray-light-angle), #80002028 0deg 245deg, #800020 285deg, #e88b9c 307deg, #800020 325deg, #80002028 360deg);
+  mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor;
+  animation: tray-light-orbit 2.6s linear infinite; filter: drop-shadow(0 0 3px #80002090);
+}
+@keyframes tray-light-orbit { to { --tray-light-angle: 360deg; } }
+.tray-emoji { display: inline-block; pointer-events: none; transform-origin: 50% 80%; }
+.phase-revealed .tray-emoji { animation: tray-emoji-pop 3.1s var(--emoji-delay) ease-in-out infinite; }
+@keyframes tray-emoji-pop {
+  0%, 10%, 42%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  25% { transform: translateY(-6px) rotate(var(--emoji-tilt)) scale(1.28); }
+}
+.hold-heart-flow { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: clip;
+  mask-image: radial-gradient(circle at var(--source-x, 50%) var(--source-y, 80%), transparent 0 var(--source-radius, 0px), #000 calc(var(--source-radius, 0px) + 1px));
+  -webkit-mask-image: radial-gradient(circle at var(--source-x, 50%) var(--source-y, 80%), transparent 0 var(--source-radius, 0px), #000 calc(var(--source-radius, 0px) + 1px));
+}
+.travelling-heart { position: absolute; left: 0; top: 0; height: auto; will-change: transform, opacity; filter: drop-shadow(0 2px 3px #a6462c12); }
+@media (prefers-reduced-motion: reduce) {
+  .reaction-tray::before { animation: none; background: #80002088; }
+  .phase-revealed .tray-emoji { animation: none; }
+  .hold-heart-flow { display: none; }
+}
+.reaction-sprite.sprite-0, .reaction-sprite.sprite-1 { rotate: var(--sprite-tilt, 0deg); animation: none; }
+
+/* Pressable monogram: the outer ring breathes while its disc stays steady. */
+.phase-intro .morph-surface { animation: monogram-ring-breathe 2.4s ease-in-out infinite; transform-origin: center; }
+.is-loading .phase-intro .morph-surface { animation-play-state: paused; }
+@keyframes monogram-ring-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+.phase-intro .morph-inner { box-shadow: 0 5px 12px #8b382526; transition: transform 140ms ease, box-shadow 140ms ease; }
+.hold-disc { transition: transform 140ms ease; }
+.phase-intro:has(.hold-anchor.is-holding) .morph-surface { animation: none; transform: scale(1); }
+.phase-intro:has(.hold-anchor.is-holding) .morph-inner { transform: scale(.96); box-shadow: 0 1px 4px #8b38251a; }
+.hold-button.is-holding .hold-disc { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) {
+  .phase-intro .morph-surface { animation: none; }
+  .hold-disc, .phase-intro .morph-inner { transition: none; }
+}
+
+/* Closely spaced rings stay inside the curved instruction's clear space. */
+.hold-ripples { position: absolute; inset: 0; pointer-events: none; opacity: 1; transition: opacity 180ms ease; }
+.hold-ripples > span { position: absolute; inset: -5px; border: 1px solid var(--color-outline); border-radius: 50%;
+  animation: monogram-concentric-breathe 2.4s -.4s ease-in-out infinite; }
+.hold-ripples > span + span { inset: -10px; animation-delay: -.8s; }
+@keyframes monogram-concentric-breathe { 0%, 100% { transform: scale(1); opacity: .3; } 50% { transform: scale(1.018); opacity: .65; } }
+.hold-anchor.is-holding .hold-ripples { opacity: 0; }
+.hold-anchor.is-holding .hold-ripples > span,
+.is-loading .hold-ripples > span,
+.intro-content[aria-hidden=true] .hold-ripples > span { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .hold-ripples { transition: none; }
+  .hold-ripples > span { animation: none; opacity: .4; }
+}

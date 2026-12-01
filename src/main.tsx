@@ -1,4 +1,7 @@
 import { createRoot } from 'react-dom/client';
+import { BackgroundMusic } from './audio/BackgroundMusic';
+import { ArtworkFilters } from './shared/ArtworkFilters';
+import { BackgroundPattern } from './background/BackgroundPattern';
 import { App } from './App';
 import { applyTheme } from './theme/applyTheme';
 import { defaultTheme } from './theme/defaultTheme';
@@ -23,4 +26,4 @@ viewport();
 window.visualViewport?.addEventListener('resize', viewport);
 window.visualViewport?.addEventListener('scroll', viewport);
 window.addEventListener('resize', viewport);
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<><BackgroundMusic /><ArtworkFilters /><BackgroundPattern /><App /></>);

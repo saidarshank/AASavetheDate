@@ -8,8 +8,10 @@ export const eventConfig = {
   bowlRefreshMs: 300_000,
   portrait: '/assets/images/childhood-couple.png',
   monogram: '/assets/marks/aa-monogram.png',
+  music: '/assets/audio/munbe-vaa-instrumental.m4a',
   parrot: '/assets/marks/parrot-lotus.svg',
   heartbeat: '/assets/marks/heartbeat.svg',
+  pinkHearts: ['/assets/images/pink-heart-1.png', '/assets/images/pink-heart-2.png'],
   heartbeatStatic: '/assets/marks/heartbeat-static.svg',
   copy: {
     title: 'Save the Date',

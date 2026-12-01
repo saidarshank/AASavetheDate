@@ -6,8 +6,8 @@ body:has(.private-page) #root { width: 100%; height: 100%; }
 .private-layout { width: min(100%, 540px); height: min(100%, 1000px); min-height: 0; display: grid; grid-template-rows: minmax(142px,.32fr) minmax(0,.68fr); gap: clamp(8px,1.6dvh,18px); container-type: size; }
 .private-sidebar { display: grid; min-height: 0; place-items: center; }
 .private-main { height: 100%; min-width: 0; min-height: 0; display: grid; grid-template-rows: 44px minmax(0,1fr); gap: clamp(10px,1.7dvh,18px); }
-.private-header { width: 100%; padding-top: 0; background: var(--color-paper); }
-.private-header img { display: block; width: clamp(28px,6cqh,66px); height: auto; margin: 0 auto clamp(5px,1.7cqh,18px); mix-blend-mode: multiply; }
+.private-header { width: 100%; padding-top: 0; background: transparent; }
+.private-header img { filter: url(#monogram-no-paper); display: block; width: clamp(28px,6cqh,66px); height: auto; margin: 0 auto clamp(5px,1.7cqh,18px); mix-blend-mode: normal; }
 .private-header h1 { font-family: var(--font-display); font-size: clamp(2.35rem,8.5cqh,5rem); font-weight: 400; line-height: 1.15; }
 .private-header p { font-size: clamp(.875rem,2.25cqh,1.25rem); color: var(--color-muted); margin-top: clamp(6px,1.5cqh,18px); line-height: 1.4; }
 .private-tabs { display: flex; flex: none; width: 100%; border-bottom: 1px solid var(--color-outline); container-type: inline-size; }
@@ -48,7 +48,7 @@ body:has(.private-page) #root { width: 100%; height: 100%; }
 .wishes-section { position: relative; height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding-top: 10px; }
 .wishes-track { position: relative; display: flex; flex: none; width: 100%; min-height: 0; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 20px; }
 .wishes-track::-webkit-scrollbar { display: none; }
-.wish-card { flex: 0 0 100%; min-width: 0; height: 300px; min-height: 0; display: flex; flex-direction: column; align-self: start; scroll-snap-align: start; scroll-snap-stop: always; padding: 16px; border: 1px solid var(--color-outline); background: color-mix(in srgb,var(--color-panel) 45%,transparent); border-radius: 20px; overflow: hidden; }
+.wish-card { flex: 0 0 100%; min-width: 0; height: 300px; min-height: 0; display: flex; flex-direction: column; align-self: start; scroll-snap-align: start; scroll-snap-stop: always; padding: 16px; border: 1px solid var(--color-outline); background: color-mix(in srgb,var(--color-panel) 45%,var(--color-paper)); border-radius: 20px; overflow: hidden; }
 .wish-text-space { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .wish-quote { width: 100%; font-family: var(--font-date); line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
 .wish-author { flex: none; font-size: .875rem; line-height: 1.5; color: var(--color-muted); margin-top: 12px; overflow-wrap: anywhere; text-align: left; }
@@ -99,11 +99,11 @@ body:has(.private-page) #root { width: 100%; height: 100%; }
 .private-login form { width: min(100%, 360px); display: grid; gap: 12px; }
 .login-monogram-ring { width: clamp(104px, 18dvh, 156px); aspect-ratio: 1; justify-self: center; border: 1px solid var(--color-outline); border-radius: 50%; padding: 12px; display: grid; place-items: center; }
 .login-monogram-ring > span { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; background: var(--color-disc); }
-.private-login .login-monogram-ring img { width: 72%; height: auto; mix-blend-mode: multiply; }
+.private-login .login-monogram-ring img { filter: url(#monogram-no-paper); width: 72%; height: auto; mix-blend-mode: normal; }
 .private-login h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.8rem, 7dvh, 3.4rem); text-align: center; margin: 0; }
 .private-login p { margin: 0 0 8px; text-align: center; }
 .private-login label { font-size: 16px; }
-.private-login input { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--color-outline); border-radius: 12px; background: transparent; color: inherit; font: inherit; }
+.private-login input { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--color-outline); border-radius: 12px; background: var(--color-paper); color: inherit; font: inherit; }
 .private-login button { min-height: 46px; margin-top: 8px; border: 0; border-radius: 24px; background: var(--color-ink); color: var(--color-paper); font: inherit; cursor: pointer; }
 .private-login [role=alert] { font-size: 14px; }
 @media (max-height:600px) {
@@ -116,3 +116,7 @@ body:has(.private-page) #root { width: 100%; height: 100%; }
   .private-login input { min-height: 40px; padding: 8px 12px; }
   .private-login button { min-height: 40px; margin-top: 0; }
 }
+.bowl-illustration > svg { pointer-events: none; }
+.physics-bowl-canvas { touch-action: none; cursor: grab; }
+.physics-bowl-canvas:active { cursor: grabbing; }
+@media (prefers-reduced-motion:reduce) { .physics-bowl-canvas, .physics-bowl-canvas:active { cursor: default; } }

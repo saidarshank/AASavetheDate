@@ -60,7 +60,7 @@ export function PortraitStage({ holding, children }: { holding: boolean; childre
   }, []);
   return <div className={`portrait-stage ${holding ? 'is-holding' : ''}`}>
     <div className="portrait-art" ref={art}>
-      {!failed ? <img ref={image} className="childhood-portrait" src={eventConfig.portrait} width="1025" height="960" alt="Anjana and Aravindh as children, sitting together" fetchPriority="high" onError={() => setFailed(true)} /> : <div className="portrait-fallback">{eventConfig.names}</div>}
+      {!failed ? <img ref={image} className="childhood-portrait" style={mask ? { maskImage: `url(${mask})`, WebkitMaskImage: `url(${mask})`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%' } : undefined} src={eventConfig.portrait} width="1025" height="960" alt="Anjana and Aravindh as children, sitting together" fetchPriority="high" onError={() => setFailed(true)} /> : <div className="portrait-fallback">{eventConfig.names}</div>}
       {mask && <svg className="portrait-outline" viewBox="0 0 512 480" aria-hidden="true">
         <defs><filter id={filterId} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
           <feMorphology in="SourceAlpha" operator="dilate" radius={7.5 * outlineScale} result="outer" />

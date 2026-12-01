@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { eventConfig } from '../shared/eventConfig';
 
 function preload(src: string) {
@@ -12,6 +12,10 @@ function preload(src: string) {
 
 export function ParrotLoader({ onReady }: { onReady: () => void }) {
   const [failed, setFailed] = useState(false);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.patternLoading = 'true';
+    return () => { delete document.documentElement.dataset.patternLoading; };
+  }, []);
   useEffect(() => {
     let cancelled = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -19,7 +23,7 @@ export function ParrotLoader({ onReady }: { onReady: () => void }) {
     // The requested mandatory intro plays one authored parrot cycle even on a warm cache.
     // Asset/font failures are bounded, so the invitation can never get stuck here.
     const assets = Promise.allSettled([
-      preload(eventConfig.portrait), preload(eventConfig.monogram), preload(eventConfig.parrot), document.fonts.ready,
+      preload(eventConfig.portrait), preload(eventConfig.monogram), preload(eventConfig.parrot), ...eventConfig.pinkHearts.map(preload), document.fonts.ready,
     ]);
     void Promise.all([delay(eventConfig.loaderMs), Promise.race([assets, delay(8000)])])
       .then(() => { if (!cancelled) onReady(); });

@@ -55,11 +55,12 @@ export function HoldToReveal({ onReveal, onHoldingChange, disabled }: { onReveal
   };
   return <>
     <div className={`hold-anchor ${holding ? 'is-holding' : ''}`}>
+      <span className="hold-ripples" aria-hidden="true"><span /><span /></span>
       <svg className="hold-curve" viewBox={`0 0 ${diameter + 72} ${diameter + 72}`} aria-hidden="true">
         <defs><path id="hold-label-arc" d={`M 10 ${diameter / 2 + 36} A ${diameter / 2 + 26} ${diameter / 2 + 26} 0 0 0 ${diameter + 62} ${diameter / 2 + 36}`} /></defs>
-        <text fontSize={diameter < 130 ? 12 : 14}><textPath href="#hold-label-arc" startOffset="50%" textAnchor="middle">TAP AND HOLD TO REVEAL</textPath></text>
+        <text fontSize={diameter < 130 ? 12 : 14}><textPath href="#hold-label-arc" startOffset="50%" textAnchor="middle">{holding ? 'A LITTLE MORE LOVE' : 'HOLD FOR 3 SECONDS'}</textPath></text>
       </svg>
-      <span className="sr-only" id="hold-instruction">Tap and hold to reveal</span>
+      <span className="sr-only" id="hold-instruction" aria-live="polite">{holding ? 'A LITTLE MORE LOVE' : 'Hold for 3 seconds to reveal'}</span>
       <button ref={button} className={`hold-button ${holding ? 'is-holding' : ''}`} aria-label="Hold to reveal the wedding date. Or press Enter or Space to reveal immediately."
         aria-describedby="hold-instruction"
         disabled={disabled} style={{ '--hold-progress': 0 } as CSSProperties}
